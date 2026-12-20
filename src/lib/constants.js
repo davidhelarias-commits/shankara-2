@@ -1,0 +1,9 @@
+export const MIN_AGE = 18
+export const HOBBIES = ['Hiking', 'Photography', 'Board games', 'Cooking', 'Yoga', 'Reading', 'Film', 'Cricket', 'Travel', 'Music', 'Gardening', 'Art', 'Coding', 'Running', 'Cycling', 'Writing']
+export const PREFERENCES = ['Coffee chats', 'Group hangouts', 'Activity partners', 'Long-term friends']
+export const PROMPT_QUESTIONS = ['A perfect Sunday looks like…', "I'm weirdly good at…", 'Ask me about…']
+export const UNIVERSITY = 'Shankara University'
+export const DOC_TYPES = ['Student ID card', 'Mark sheet', 'Fee payment slip']
+export const MIN_PHOTOS = 3
+export const MAX_PHOTOS = 6
+export const CAPTION_IDEAS = ['Golden hour is my favourite hour.', 'Happiest when I am exploring.', 'Proof I can cook (sometimes).', 'My favourite corner of campus.', 'Weekend mode: on.', 'This view was worth the climb.', 'Chai first, plans later.', 'Caught mid-laugh, as usual.']

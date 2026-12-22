@@ -29,8 +29,8 @@ export default function Moderation() {
   const pendingCount = (vers || []).filter((v) => v.status === 'pending').length
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-4xl font-semibold text-burgundy">Moderation</h1>
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+      <h1 className="text-3xl font-semibold text-burgundy sm:text-4xl">Moderation</h1>
       <p className="mt-2 text-charcoal-soft">Verify members and keep the community safe.</p>
       <div className="mt-6 flex gap-2">
         <button onClick={() => setTab('verification')} className={`chip ${tab === 'verification' ? 'chip-on' : ''}`}>Verification{pendingCount ? ` (${pendingCount})` : ''}</button>

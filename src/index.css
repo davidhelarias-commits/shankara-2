@@ -4,17 +4,18 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-cream text-charcoal font-sans antialiased; }
+  body { @apply overflow-x-clip bg-cream font-sans text-charcoal antialiased; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
   h1, h2, h3 { @apply font-serif; }
   :focus-visible { @apply outline-2 outline-offset-2 outline-burgundy; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 }
 @layer components {
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-95 disabled:opacity-50; }
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-95 disabled:opacity-50; }
   .btn-primary { @apply btn bg-burgundy text-white shadow-sm hover:bg-burgundy-700 hover:shadow-md; }
   .btn-ghost { @apply btn border border-charcoal/15 bg-white text-charcoal hover:border-burgundy hover:text-burgundy; }
-  .chip { @apply rounded-full border border-charcoal/15 bg-white px-3.5 py-1.5 text-sm transition hover:border-burgundy; }
+  .chip { @apply inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-full border border-charcoal/15 bg-white px-3.5 py-1.5 text-sm transition hover:border-burgundy; }
   .chip-on { @apply border-burgundy bg-burgundy text-white; }
-  .input { @apply w-full rounded-2xl border border-charcoal/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-burgundy focus:ring-2 focus:ring-burgundy/20; }
+  .input { @apply w-full rounded-2xl border border-charcoal/15 bg-white px-4 py-3 text-base outline-none sm:text-sm transition focus:border-burgundy focus:ring-2 focus:ring-burgundy/20; }
   .label { @apply mb-1.5 block text-sm font-medium; }
 }

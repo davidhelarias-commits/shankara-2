@@ -54,7 +54,7 @@ export default function Messages() {
   const report = async (reason, details) => { await api.reportUser(user.id, active.id, reason, details); setReporting(false) }
 
   return (
-    <main className="mx-auto h-[calc(100dvh-4rem)] max-w-6xl md:p-4">
+    <main className={`mx-auto max-w-6xl md:h-[calc(100dvh_-_4rem)] md:p-4 ${activeId ? 'h-[calc(100dvh_-_4rem)]' : 'h-[calc(100dvh_-_8rem_-_env(safe-area-inset-bottom))]'}`}>
       <div className="grid h-full overflow-hidden bg-white md:grid-cols-[320px_1fr] md:rounded-[2rem] md:border md:border-charcoal/10 md:shadow-xl">
         <aside className={`${activeId ? 'hidden md:flex' : 'flex'} min-h-0 flex-col overflow-y-auto border-r border-charcoal/10`}>
           <h1 className="px-5 py-4 text-2xl font-semibold">Messages</h1>
@@ -62,7 +62,7 @@ export default function Messages() {
             <p className="px-5 text-sm text-charcoal-soft">No connections yet. <Link to="/discover" className="font-semibold text-burgundy">Find people</Link> who share your interests.</p>
           )}
           {convos.map(({ person, last }) => (
-            <button key={person.id} onClick={() => setParams({ with: person.id })} className={`flex items-center gap-3 px-5 py-3.5 text-left transition hover:bg-cream ${person.id === activeId ? 'bg-burgundy-100' : ''}`}>
+            <button key={person.id} onClick={() => setParams({ with: person.id })} className={`flex items-center gap-3 px-5 py-4 text-left transition hover:bg-cream ${person.id === activeId ? 'bg-burgundy-100' : ''}`}>
               <Avatar name={person.first_name} size={46} src={person.avatar_url} />
               <span className="min-w-0 flex-1">
                 <span className="flex justify-between gap-2"><span className="font-semibold">{person.first_name}</span>{last && <span className="text-xs text-charcoal-soft">{fmt(last.at)}</span>}</span>
@@ -78,11 +78,11 @@ export default function Messages() {
           ) : (
             <>
               <header className="flex items-center gap-3 border-b border-charcoal/10 px-4 py-3">
-                <button className="rounded-full p-2 md:hidden" aria-label="Back" onClick={() => setParams({})}>←</button>
+                <button className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-xl md:hidden" aria-label="Back" onClick={() => setParams({})}>←</button>
                 <Avatar name={active.first_name} size={40} src={active.avatar_url} />
                 <div className="flex-1"><p className="font-semibold leading-tight">{active.first_name}</p><p className="text-xs text-charcoal-soft">{active.hometown}</p></div>
-                <button className="text-xs text-charcoal-soft hover:text-burgundy" onClick={() => setReporting(true)}>Report</button>
-                <button className="ml-3 text-xs text-charcoal-soft hover:text-burgundy" onClick={block}>Block</button>
+                <button className="min-h-[44px] px-2 text-xs text-charcoal-soft hover:text-burgundy" onClick={() => setReporting(true)}>Report</button>
+                <button className="min-h-[44px] px-2 text-xs text-charcoal-soft hover:text-burgundy" onClick={block}>Block</button>
               </header>
               <div className="flex-1 space-y-3 overflow-y-auto bg-cream/60 p-4">
                 {msgs.length === 0 && <p className="pt-6 text-center text-sm text-charcoal-soft">You're connected. Start with something you both enjoy.</p>}
@@ -97,7 +97,7 @@ export default function Messages() {
                 })}
                 <div ref={endRef} />
               </div>
-              <form onSubmit={send} className="flex gap-2 border-t border-charcoal/10 p-3">
+              <form onSubmit={send} className="flex gap-2 border-t border-charcoal/10 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <input className="input" placeholder={`Message ${active.first_name}`} aria-label="Message" maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
                 <button className="btn-primary" disabled={!text.trim()}>Send</button>
               </form>

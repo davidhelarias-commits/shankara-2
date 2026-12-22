@@ -23,7 +23,7 @@ export default function ProfileCard({ p, mine = [], onLike, onReport, onBlock, c
         {!compact && p.photos?.length > 0 && (
           <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="list" aria-label={`${p.first_name}'s photos`}>
             {p.photos.map((ph, i) => (
-              <figure role="listitem" key={i} className="relative aspect-[4/5] w-[78%] shrink-0 snap-center overflow-hidden rounded-3xl bg-cream-100">
+              <figure role="listitem" key={i} className="relative aspect-[4/5] w-[85%] shrink-0 sm:w-[78%] snap-center overflow-hidden rounded-3xl bg-cream-100">
                 <img src={ph.url} alt={ph.caption} loading="lazy" className="h-full w-full object-cover" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/80 to-transparent p-4 pt-14 font-serif text-[15px] leading-snug text-white">{ph.caption}</figcaption>
               </figure>
@@ -63,8 +63,8 @@ export default function ProfileCard({ p, mine = [], onLike, onReport, onBlock, c
         </div>
         {onReport && (
           <div className="flex justify-between text-xs text-charcoal-soft">
-            <button onClick={() => onReport(p)} className="hover:text-burgundy">Report</button>
-            <button onClick={() => onBlock(p)} className="hover:text-burgundy">Block</button>
+            <button onClick={() => onReport(p)} className="-ml-2 min-h-[44px] px-2 hover:text-burgundy">Report</button>
+            <button onClick={() => onBlock(p)} className="-mr-2 min-h-[44px] px-2 hover:text-burgundy">Block</button>
           </div>
         )}
       </div>

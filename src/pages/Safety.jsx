@@ -13,8 +13,8 @@ const items = [
 export default function Safety() {
   return (
     <>
-      <main className="mx-auto max-w-3xl px-4 py-16">
-        <h1 className="text-4xl font-semibold text-burgundy">Safety and privacy</h1>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-16">
+        <h1 className="text-3xl font-semibold text-burgundy sm:text-4xl">Safety and privacy</h1>
         <p className="mt-3 text-charcoal-soft">How we keep SHANKARA comfortable for everyone.</p>
         <div className="mt-10 space-y-6">
           {items.map(([t, d]) => (

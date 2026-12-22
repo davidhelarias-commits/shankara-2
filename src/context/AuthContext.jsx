@@ -9,8 +9,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [profileError, setProfileError] = useState(null)
 
-  const loadProfile = async (u) => setProfile(u ? await api.getMyProfile(u.id) : null)
+  // A real error (like a missing table) is shown to the member instead of silently looking like "no profile".
+  const loadProfile = async (u) => {
+    try { setProfileError(null); setProfile(u ? await api.getMyProfile(u.id) : null) } catch (e) { setProfile(null); setProfileError(e.message || 'Unknown error') }
+  }
 
   useEffect(() => {
     let off = false
@@ -27,7 +31,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   const value = {
-    user, profile, loading, isDemo,
+    user, profile, profileError, loading, isDemo,
+    sendOtp: (phone, meta) => api.auth.sendOtp(phone, meta),
+    verifyOtp: async (phone, token, meta) => { const u = await api.auth.verifyOtp(phone, token, meta); setUser(u); await loadProfile(u) },
     signUp: async (d) => { const r = await api.auth.signUp(d); if (r.user) { setUser(r.user); await loadProfile(r.user) } return r },
     signIn: async (d) => { const u = await api.auth.signIn(d); setUser(u); await loadProfile(u) },
     signOut: async () => { await api.auth.signOut(); setUser(null); setProfile(null) },

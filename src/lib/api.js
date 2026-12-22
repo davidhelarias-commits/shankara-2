@@ -50,6 +50,23 @@ export const auth = {
     if (error) throw error
     return data.user
   },
+  async sendOtp(phone, meta = {}) {
+    if (isDemo) return
+    const { error } = await supabase.auth.signInWithOtp({ phone, options: { data: meta } })
+    if (error) throw error
+  },
+  async verifyOtp(phone, token, meta = {}) {
+    if (isDemo) {
+      if (token !== '123456') throw new Error('Wrong code. In demo mode the code is 123456.')
+      let s = load()
+      if (!s.user || s.user.phone !== phone) s = { ...fresh(), user: { id: 'demo-user', phone, user_metadata: meta } }
+      save(s)
+      return s.user
+    }
+    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: 'sms' })
+    if (error) throw error
+    return data.user
+  },
   async signOut() {
     if (isDemo) { const s = load(); s.user = null; save(s) } else await supabase.auth.signOut()
   },
@@ -59,7 +76,11 @@ export const auth = {
 export async function getMyProfile(uid) {
   let data
   if (isDemo) data = load().profile
-  else ({ data } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle())
+  else {
+    const r = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle()
+    if (r.error) throw r.error
+    data = r.data
+  }
   return data ? (await withUrls([data]))[0] : null
 }
 

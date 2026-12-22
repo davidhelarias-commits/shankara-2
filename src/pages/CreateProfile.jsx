@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import * as api from '../lib/api'
 import { HOBBIES, PREFERENCES, PROMPT_QUESTIONS, MIN_AGE, DOC_TYPES, CAPTION_IDEAS, MIN_PHOTOS, MAX_PHOTOS, UNIVERSITY } from '../lib/constants'
@@ -15,8 +15,9 @@ function Section({ title, hint, children }) {
 }
 
 export default function CreateProfile() {
-  const { user, profile, refreshProfile } = useAuth()
+  const { user, profile, refreshProfile, signOut } = useAuth()
   const nav = useNavigate()
+  const notice = useLocation().state?.notice
   const isNew = !profile
   const status = profile?.verification_status
   const needsDoc = isNew || status === 'rejected'
@@ -82,10 +83,11 @@ export default function CreateProfile() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12">
-      <h1 className="text-4xl font-semibold text-burgundy">{isNew ? 'Create your profile' : 'Your profile'}</h1>
+    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-12">
+      {notice && isNew && <p className="mb-5 rounded-2xl bg-burgundy-100 px-4 py-3 text-sm text-burgundy-700">Finish your profile to open Discover and Messages.</p>}
+      <h1 className="text-3xl font-semibold text-burgundy sm:text-4xl">{isNew ? 'Create your profile' : 'Your profile'}</h1>
       <p className="mt-2 text-charcoal-soft">Show people who you are. You control who sees it.</p>
-      <form onSubmit={submit} className="mt-8 space-y-9 rounded-[2rem] border border-charcoal/10 bg-white p-6 sm:p-8">
+      <form onSubmit={submit} className="mt-8 space-y-8 rounded-[2rem] border border-charcoal/10 bg-white p-5 sm:space-y-9 sm:p-8">
 
         <Section title="Profile photo" hint="A clear photo of you. It appears next to your name.">
           <div className="flex items-center gap-4">
@@ -98,7 +100,7 @@ export default function CreateProfile() {
         </Section>
 
         <Section title="Your photos" hint={`Add ${MIN_PHOTOS} to ${MAX_PHOTOS} photos, each with a caption people will remember.`}>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {photos.map((p) => (
               <div key={p.key} className="space-y-2">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream-100">
@@ -179,6 +181,7 @@ export default function CreateProfile() {
 
         {err && <p role="alert" className="rounded-xl bg-burgundy-100 px-4 py-2.5 text-sm text-burgundy-700">{err}</p>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
+        <button type="button" onClick={async () => { await signOut(); nav('/') }} className="min-h-[44px] w-full text-sm font-semibold text-charcoal-soft hover:text-burgundy">Sign out</button>
       </form>
     </main>
   )

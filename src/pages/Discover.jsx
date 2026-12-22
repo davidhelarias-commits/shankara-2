@@ -50,8 +50,8 @@ export default function Discover() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-4xl font-semibold text-burgundy">Discover</h1>
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+      <h1 className="text-3xl font-semibold text-burgundy sm:text-4xl">Discover</h1>
       <p className="mt-2 text-charcoal-soft">People who share your interests come first.</p>
 
       {profile.is_private && (
@@ -75,9 +75,9 @@ export default function Discover() {
           <option>Any</option>{PREFERENCES.map((p) => <option key={p}>{p}</option>)}
         </select>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {HOBBIES.map((h) => <button key={h} aria-pressed={sel.includes(h)} onClick={() => toggle(h)} className={`chip ${sel.includes(h) ? 'chip-on' : ''}`}>{h}</button>)}
-        {sel.length > 0 && <button onClick={() => setSel([])} className="px-2 text-sm font-semibold text-burgundy">Clear</button>}
+        {sel.length > 0 && <button onClick={() => setSel([])} className="shrink-0 px-2 text-sm font-semibold text-burgundy">Clear</button>}
       </div>
 
       {err && <p className="mt-8 rounded-xl bg-burgundy-100 px-4 py-3 text-sm text-burgundy-700">{err}</p>}
@@ -88,13 +88,13 @@ export default function Discover() {
           <button className="btn-ghost mt-4" onClick={() => { setSel([]); setPref('Any'); setQ('') }}>Reset filters</button>
         </div>
       )}
-      <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
         {shown.map((p, i) => (
           <ProfileCard key={p.id} p={p} mine={mine} onLike={like} onReport={setReporting} onBlock={block} className="animate-rise" style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }} />
         ))}
       </div>
 
-      {toast && <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-pop rounded-full bg-charcoal px-6 py-3 text-sm text-cream shadow-xl">{toast}</div>}
+      {toast && <div role="status" className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] left-1/2 w-max max-w-[90vw] text-center md:bottom-6 z-50 -translate-x-1/2 animate-pop rounded-full bg-charcoal px-6 py-3 text-sm text-cream shadow-xl">{toast}</div>}
       {reporting && <ReportModal name={reporting.first_name} onSubmit={report} onClose={() => setReporting(null)} />}
     </main>
   )

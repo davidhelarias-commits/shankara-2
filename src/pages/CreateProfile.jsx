@@ -42,6 +42,7 @@ export default function CreateProfile() {
   const [consent, setConsent] = useState(false)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [prep, setPrep] = useState(false)
 
   const toggle = (h) => setF((s) => ({ ...s, hobbies: s.hobbies.includes(h) ? s.hobbies.filter((x) => x !== h) : [...s.hobbies, h] }))
   // Photos are read and shrunk the moment they are picked, so an unreadable photo is reported straight away.
@@ -51,17 +52,21 @@ export default function CreateProfile() {
     e.target.value = ''
     if (!file) return
     setErr('')
-    try { const blob = await compressImage(file); setAvatar({ url: URL.createObjectURL(blob), file: blob }) } catch { setErr(BAD_PHOTO) }
+    setPrep(true)
+    try { const blob = await compressImage(file); setAvatar({ url: URL.createObjectURL(blob), file: blob }) } catch (e2) { setErr(e2.message || BAD_PHOTO) }
+    setPrep(false)
   }
   const addPhotos = async (e) => {
     const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length)
     e.target.value = ''
     setErr('')
     const added = []
+    setPrep(true)
     for (const [i, file] of files.entries()) {
-      try { const blob = await compressImage(file); added.push({ key: `n${Date.now()}${i}`, url: URL.createObjectURL(blob), file: blob, caption: '' }) } catch { setErr(BAD_PHOTO) }
+      try { const blob = await compressImage(file); added.push({ key: `n${Date.now()}${i}`, url: URL.createObjectURL(blob), file: blob, caption: '' }) } catch (e2) { setErr(e2.message || BAD_PHOTO) }
     }
     setPhotos((ps) => [...ps, ...added])
+    setPrep(false)
   }
   const setCaption = (key, caption) => setPhotos((ps) => ps.map((p) => (p.key === key ? { ...p, caption } : p)))
   const removePhoto = (key) => setPhotos((ps) => ps.filter((p) => p.key !== key))
@@ -109,7 +114,7 @@ export default function CreateProfile() {
             <Avatar name={f.first_name || '?'} size={88} src={avatar?.url} />
             <label className="btn-ghost cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-burgundy">
               {avatar ? 'Change photo' : 'Choose photo'}
-              <input type="file" accept="image/*" className="sr-only" onChange={pickAvatar} />
+              <input type="file" accept="image/*,.heic,.heif" className="sr-only" onChange={pickAvatar} />
             </label>
           </div>
         </Section>
@@ -129,7 +134,7 @@ export default function CreateProfile() {
             {photos.length < MAX_PHOTOS && (
               <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-3xl border-2 border-dashed border-charcoal/20 text-center text-sm text-charcoal-soft transition hover:border-burgundy hover:text-burgundy focus-within:outline focus-within:outline-2 focus-within:outline-burgundy">
                 <span><span className="block text-3xl leading-none">+</span>Add photos<span className="block text-xs">{photos.length}/{MAX_PHOTOS}</span></span>
-                <input type="file" accept="image/*" multiple className="sr-only" onChange={addPhotos} />
+                <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={addPhotos} />
               </label>
             )}
           </div>
@@ -180,7 +185,7 @@ export default function CreateProfile() {
                 <div><label className="label" htmlFor="dt">Document type</label>
                   <select id="dt" className="input" value={docType} onChange={(e) => setDocType(e.target.value)}>{DOC_TYPES.map((d) => <option key={d}>{d}</option>)}</select></div>
                 <div><label className="label" htmlFor="df">File (photo or PDF)</label>
-                  <input id="df" type="file" accept="image/*,application/pdf" className="input file:mr-3 file:rounded-full file:border-0 file:bg-burgundy-100 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-burgundy" onChange={(e) => setDoc(e.target.files[0] || null)} /></div>
+                  <input id="df" type="file" accept="image/*,.heic,.heif,application/pdf" className="input file:mr-3 file:rounded-full file:border-0 file:bg-burgundy-100 file:px-3 file:py-1 file:text-sm file:font-semibold file:text-burgundy" onChange={(e) => setDoc(e.target.files[0] || null)} /></div>
               </div>
               <p className="text-xs text-charcoal-soft">Tip: cover anything unrelated, such as bank account numbers on a payment slip, before uploading.</p>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 accent-burgundy" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
@@ -198,6 +203,7 @@ export default function CreateProfile() {
         <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Saving…' : 'Save profile'}</button>
         <button type="button" onClick={async () => { await signOut(); nav('/') }} className="min-h-[44px] w-full text-sm font-semibold text-charcoal-soft hover:text-burgundy">Sign out</button>
       </form>
+      {prep && <div role="status" className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[90vw] -translate-x-1/2 rounded-full bg-charcoal px-6 py-3 text-center text-sm text-cream shadow-xl md:bottom-6">Preparing your photo… HEIC photos can take a few seconds.</div>}
     </main>
   )
 }

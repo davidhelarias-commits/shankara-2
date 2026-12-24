@@ -2,7 +2,7 @@
 import { supabase, isDemo } from './supabase'
 import { MOCK_PROFILES, art } from './mockData'
 import { ageFrom } from './age'
-import { compressImage, blobToDataUrl } from './images'
+import { compressImage, blobToDataUrl, isImageFile } from './images'
 
 const KEY = 'shankara_demo_v1'
 const fresh = () => ({
@@ -264,11 +264,11 @@ export async function uploadPhoto(uid, file) {
 // Step 1: store the file privately. Step 2 (after the profile exists): register it for review.
 export async function uploadVerificationFile(uid, file) {
   if (isDemo) return file.name
-  const isImg = file.type.startsWith('image/')
+  const isImg = isImageFile(file)
   const ext = isImg ? 'jpg' : (file.name.split('.').pop() || 'pdf').toLowerCase().replace(/[^a-z0-9]/g, '')
   const body = isImg ? await compressImage(file, 1800, 0.85) : file
   const path = `${uid}/${uuid()}.${ext}`
-  const { error } = await supabase.storage.from('verification-docs').upload(path, body, { contentType: isImg ? 'image/jpeg' : file.type })
+  const { error } = await supabase.storage.from('verification-docs').upload(path, body, { contentType: isImg ? 'image/jpeg' : (file.type || 'application/pdf') })
   if (error) throw error
   return path
 }

@@ -78,6 +78,7 @@ Phone layout is the default: a bottom tab bar (Discover, Messages, Profile, Safe
 - Members appear in Discover, and can connect and message, **only after a moderator approves** their proof (Moderation → Verification). Rejected members see your reason and can upload a new document.
 - In demo mode the proof is auto-approved so you can explore, and a sample pending request is included in Moderation.
 - Recommended: set a retention rule (for example, delete verification documents a few weeks after approval), tell members in your privacy policy, and keep the number of moderators small. These are personal documents.
+- Photos can be JPG, PNG, WebP or **HEIC** (iPhone). HEIC is converted to JPEG in the browser using the `heic-to` library, loaded only when someone picks a HEIC photo.
 - Photos are private storage files served via short-lived signed links. Any signed-in member could read a photo if they knew its random path, but paths are only revealed through profiles they are allowed to see.
 
 ## Safety and privacy design

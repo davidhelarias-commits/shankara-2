@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Avatar from './Avatar'
+import SafeImg from './SafeImg'
 
 const Pin = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -24,7 +25,7 @@ export default function ProfileCard({ p, mine = [], onLike, onReport, onBlock, c
           <div className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="list" aria-label={`${p.first_name}'s photos`}>
             {p.photos.map((ph, i) => (
               <figure role="listitem" key={i} className="relative aspect-[4/5] w-[85%] shrink-0 sm:w-[78%] snap-center overflow-hidden rounded-3xl bg-cream-100">
-                <img src={ph.url} alt={ph.caption} loading="lazy" className="h-full w-full object-cover" />
+                <SafeImg src={ph.url} alt={ph.caption} className="h-full w-full object-cover" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/80 to-transparent p-4 pt-14 font-serif text-[15px] leading-snug text-white">{ph.caption}</figcaption>
               </figure>
             ))}

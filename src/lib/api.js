@@ -236,8 +236,12 @@ async function signed(bucket, paths) {
   const now = Date.now()
   const need = [...new Set(paths.filter(Boolean))].filter((p) => !(cache.get(bucket + p)?.exp > now + 60000))
   if (need.length) {
-    const { data } = await supabase.storage.from(bucket).createSignedUrls(need, 3600)
-    for (const d of data || []) if (d.signedUrl) cache.set(bucket + d.path, { url: d.signedUrl, exp: now + 3600000 })
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(need, 3600)
+    if (error) console.warn('Could not create photo links:', error.message)
+    for (const d of data || []) {
+      if (d.signedUrl) cache.set(bucket + d.path, { url: d.signedUrl, exp: now + 3600000 })
+      else console.warn('Photo link failed:', d.path, d.error)
+    }
   }
   return (p) => cache.get(bucket + p)?.url
 }

@@ -56,6 +56,20 @@ src/
 supabase/schema.sql   tables, RLS policies, member_cards view, helper functions
 ```
 
+## Phone login (SMS code) and email login
+
+Both are built in. Email uses a password. Phone uses a 6-digit SMS code (works for sign-up and login).
+Email works out of the box. **Phone needs an SMS provider**, set up in Supabase:
+
+1. Supabase → **Authentication → Sign In / Providers → Phone** → switch it on.
+2. Choose an SMS provider (for example Twilio) and paste its account details. SMS is a paid service, and sending to Indian numbers needs the provider's local sender registration (DLT).
+3. For free testing, Supabase lets you add **test phone numbers with a fixed code** in the same Phone settings.
+4. In demo mode (no `.env`), no SMS is sent and the code is always `123456`.
+
+## Mobile-first design
+
+Phone layout is the default: a bottom tab bar (Discover, Messages, Profile, Safety), large tap targets, 16px inputs (no zoom on iPhones), horizontally scrolling interest chips, a full-screen chat with the message box at the bottom, and safe-area spacing for notched phones. The tab bar is hidden on desktop, where the top menu is used.
+
 ## Photos, hometown and student verification
 
 - Profile creation requires a **profile photo**, **3 to 6 photos with captions**, and a **hometown** (not a precise location).

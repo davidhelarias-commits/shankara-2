@@ -5,6 +5,8 @@ import * as api from '../lib/api'
 import { HOBBIES, PREFERENCES, PROMPT_QUESTIONS, MIN_AGE, DOC_TYPES, CAPTION_IDEAS, MIN_PHOTOS, MAX_PHOTOS, UNIVERSITY } from '../lib/constants'
 import { isEligible } from '../lib/age'
 import Avatar from '../components/Avatar'
+import SafeImg from '../components/SafeImg'
+import { compressImage } from '../lib/images'
 
 const MAX_DOC_MB = 8
 
@@ -42,11 +44,24 @@ export default function CreateProfile() {
   const [busy, setBusy] = useState(false)
 
   const toggle = (h) => setF((s) => ({ ...s, hobbies: s.hobbies.includes(h) ? s.hobbies.filter((x) => x !== h) : [...s.hobbies, h] }))
-  const pickAvatar = (e) => { const file = e.target.files[0]; if (file) setAvatar({ url: URL.createObjectURL(file), file }); e.target.value = '' }
-  const addPhotos = (e) => {
-    const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length)
-    setPhotos((ps) => [...ps, ...files.map((file, i) => ({ key: `n${Date.now()}${i}`, url: URL.createObjectURL(file), file, caption: '' }))])
+  // Photos are read and shrunk the moment they are picked, so an unreadable photo is reported straight away.
+  const BAD_PHOTO = 'That photo could not be read. Please pick a JPG or PNG photo saved on your phone.'
+  const pickAvatar = async (e) => {
+    const file = e.target.files[0]
     e.target.value = ''
+    if (!file) return
+    setErr('')
+    try { const blob = await compressImage(file); setAvatar({ url: URL.createObjectURL(blob), file: blob }) } catch { setErr(BAD_PHOTO) }
+  }
+  const addPhotos = async (e) => {
+    const files = [...e.target.files].slice(0, MAX_PHOTOS - photos.length)
+    e.target.value = ''
+    setErr('')
+    const added = []
+    for (const [i, file] of files.entries()) {
+      try { const blob = await compressImage(file); added.push({ key: `n${Date.now()}${i}`, url: URL.createObjectURL(blob), file: blob, caption: '' }) } catch { setErr(BAD_PHOTO) }
+    }
+    setPhotos((ps) => [...ps, ...added])
   }
   const setCaption = (key, caption) => setPhotos((ps) => ps.map((p) => (p.key === key ? { ...p, caption } : p)))
   const removePhoto = (key) => setPhotos((ps) => ps.filter((p) => p.key !== key))
@@ -104,7 +119,7 @@ export default function CreateProfile() {
             {photos.map((p) => (
               <div key={p.key} className="space-y-2">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-cream-100">
-                  <img src={p.url} alt="" className="h-full w-full object-cover" />
+                  <SafeImg src={p.url} alt="" className="h-full w-full object-cover" />
                   <button type="button" onClick={() => removePhoto(p.key)} aria-label="Remove photo" className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-charcoal/70 text-white hover:bg-charcoal">×</button>
                 </div>
                 <input className="input" placeholder="Write a caption" aria-label="Photo caption" maxLength={80} value={p.caption} onChange={(e) => setCaption(p.key, e.target.value)} />

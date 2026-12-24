@@ -180,3 +180,16 @@ create policy "upload own verification doc" on storage.objects for insert to aut
   with check (bucket_id = 'verification-docs' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "owner or moderator reads verification doc" on storage.objects for select to authenticated
   using (bucket_id = 'verification-docs' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_moderator()));
+
+-- Explicit table access for signed-in members. Newer Supabase projects no longer grant this automatically,
+-- which shows up as "permission denied for table ..." in the app. Row Level Security still limits which rows each member can touch.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, delete on public.likes to authenticated;
+grant select, insert, delete on public.blocks to authenticated;
+grant select, insert on public.messages to authenticated;
+grant select, insert on public.reports to authenticated;
+grant select on public.verifications to authenticated;
+grant select on public.member_cards to authenticated;
+grant execute on function public.is_blocked(uuid, uuid), public.is_match(uuid, uuid), public.is_moderator(), public.is_active(),
+  public.moderate_user(uuid, boolean), public.submit_verification(text, text), public.review_verification(uuid, boolean, text) to authenticated;
